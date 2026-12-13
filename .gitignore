@@ -1,0 +1,14 @@
+.env
+__pycache__/
+*.pyc
+data/raw/
+data/processed/
+data/feedback.duckdb
+models/legalbert/
+models/voyage_pool.npy
+.pytest_cache/
+frontend/node_modules/
+.venv/
+.DS_Store
+# built UI is served by FastAPI, so commit it
+!frontend/dist/

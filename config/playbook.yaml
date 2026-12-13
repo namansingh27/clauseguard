@@ -1,0 +1,77 @@
+# SAMPLE playbook for a customer buying services or products.
+# A real firm would have its own lawyers write and approve these rules.
+# Levels: red (must fix before signing), amber (review / negotiate), green (acceptable)
+
+name: Standard Commercial Agreement (Sample)
+perspective_note: Rules are written from the client's side. A lawyer confirms which party each clause actually binds.
+
+preferred_governing_law: [New York, New Jersey, Delaware]
+
+rules:
+  cap_on_liability:
+    # cap stated as months of fees
+    red_if_months_below: 3
+    amber_if_months_below: 12
+    # cap stated as a dollar amount
+    amber_if_amount_below: 1000000
+    unknown_level: amber
+    missing_level: amber
+    missing_message: No liability cap found. Confirm whether liability is unlimited for both sides.
+
+  uncapped_liability:
+    present_level: amber
+    message: Some liability is uncapped or carved out of the cap. Confirm which party carries the unlimited exposure.
+
+  termination_for_convenience:
+    present_level: amber
+    red_if_notice_days_below: 30
+    message: A party can terminate without cause. Check whether the client has the same right.
+
+  renewal_term:
+    auto_renewal_level: amber
+    no_auto_renewal_level: green
+    message_auto: Contract renews automatically. Calendar the opt out date.
+
+  notice_to_terminate_renewal:
+    red_if_days_at_least: 90
+    amber_if_days_at_least: 60
+    unknown_level: amber
+
+  change_of_control:
+    present_level: amber
+    message: Ownership change triggers rights for the other side. Could affect a future sale of the client.
+
+  anti_assignment:
+    present_level: amber
+    green_if_reasonable_consent: true
+    message: Assignment needs consent. Ask for an exception for mergers and affiliates.
+
+  non_compete:
+    present_level: amber
+    red_if_years_above: 2
+    red_if_worldwide: true
+    message: Restricts competition. Check scope, territory and duration.
+
+  exclusivity:
+    present_level: amber
+    message: Exclusive dealing. Confirm the client is not locked into a single partner without exit rights.
+
+  ip_ownership_assignment:
+    present_level: amber
+    message: IP ownership is transferred. Confirm the client owns what it pays for and keeps its own IP.
+
+  governing_law:
+    preferred_level: green
+    other_level: amber
+    missing_level: amber
+    missing_message: No governing law clause found.
+
+  audit_rights:
+    limited_level: green
+    unlimited_level: amber
+    message: Audit rights exist. Ask for notice, frequency limits and cost sharing.
+
+  insurance:
+    present_level: green
+    missing_level: amber
+    missing_message: No insurance requirement found. Consider requiring the vendor to carry coverage.

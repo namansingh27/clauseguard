@@ -1,0 +1,4 @@
+# Only needed to fine-tune or run Legal-BERT (use a GPU, e.g. Google Colab)
+torch>=2.2
+transformers>=4.46
+accelerate>=1.1

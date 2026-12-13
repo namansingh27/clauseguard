@@ -1,0 +1,84 @@
+# The 13 CUAD clause types ClauseGuard reviews.
+# key: short id used in code
+# cuad_name: exact category name in CUAD
+# description: plain definition given to the LLM and shown in the UI
+# why_it_matters: one line for the memo and report
+
+clauses:
+  - key: cap_on_liability
+    cuad_name: Cap on Liability
+    label: Cap on Liability
+    description: Limits the maximum amount a party must pay if something goes wrong (for example, liability limited to fees paid in the prior 12 months, or a fixed dollar amount).
+    why_it_matters: Sets the most money the client can recover or lose.
+
+  - key: uncapped_liability
+    cuad_name: Uncapped Liability
+    label: Uncapped Liability
+    description: Says a party's liability is unlimited for certain claims, or carves certain claims out of the liability cap (for example, breach of confidentiality or indemnification is not subject to the cap).
+    why_it_matters: Unlimited exposure can be far larger than the deal value.
+
+  - key: termination_for_convenience
+    cuad_name: Termination for Convenience
+    label: Termination for Convenience
+    description: Lets a party end the contract without any reason or breach, usually by giving notice.
+    why_it_matters: Decides whether the client, or the other side, can walk away at any time.
+
+  - key: renewal_term
+    cuad_name: Renewal Term
+    label: Renewal Term
+    description: Describes whether and how the contract renews after the initial term, including automatic renewal.
+    why_it_matters: Auto renewal can lock the client in for another full term.
+
+  - key: notice_to_terminate_renewal
+    cuad_name: Notice Period to Terminate Renewal
+    label: Notice to Terminate Renewal
+    description: The notice a party must give to stop the contract from renewing (for example, written notice at least 90 days before the end of the term).
+    why_it_matters: A long notice window is easy to miss and causes unwanted renewals.
+
+  - key: change_of_control
+    cuad_name: Change of Control
+    label: Change of Control
+    description: Gives a party rights (such as termination or consent) if the other party is acquired, merges, or has a change in ownership.
+    why_it_matters: Can block or complicate a future sale or merger of the client.
+
+  - key: anti_assignment
+    cuad_name: Anti-Assignment
+    label: Anti-Assignment
+    description: Requires consent or notice before a party can transfer the contract to someone else.
+    why_it_matters: Restricts the client from moving the contract during a reorganization or sale.
+
+  - key: non_compete
+    cuad_name: Non-Compete
+    label: Non-Compete
+    description: Stops a party from competing with the other party, or operating in a market, region or time period.
+    why_it_matters: Limits where and how the client can do business.
+
+  - key: exclusivity
+    cuad_name: Exclusivity
+    label: Exclusivity
+    description: Requires a party to deal only with the other party (exclusive supplier, distributor, or territory), or bars it from working with others.
+    why_it_matters: Locks the client into one partner and limits options.
+
+  - key: ip_ownership_assignment
+    cuad_name: IP Ownership Assignment
+    label: IP Ownership Assignment
+    description: Transfers ownership of intellectual property created under the contract from one party to the other.
+    why_it_matters: Decides who owns the work product and inventions.
+
+  - key: governing_law
+    cuad_name: Governing Law
+    label: Governing Law
+    description: Names which state's or country's law governs the contract.
+    why_it_matters: Decides whose law applies and often where disputes happen.
+
+  - key: audit_rights
+    cuad_name: Audit Rights
+    label: Audit Rights
+    description: Lets a party inspect the other party's books, records or facilities to check compliance.
+    why_it_matters: Audits cost time and money and can expose sensitive data.
+
+  - key: insurance
+    cuad_name: Insurance
+    label: Insurance
+    description: Requires a party to carry insurance (such as general liability), often with minimum coverage amounts.
+    why_it_matters: Insurance makes sure the other side can actually pay a claim.

@@ -1,0 +1,2 @@
+engine,set,contracts,macro_precision,macro_recall,macro_f1,macro_f2,contract_level_recall,contract_level_precision,grounded_share,unverified_dropped,sec_per_contract,cost_per_contract_usd,routed_to_llm
+baseline,full_test,102,0.5389346980206292,0.7102303642623053,0.601429187155608,0.6579972165605169,0.8505198973562444,0.7406265567471795,1.0,0,0.014246206657559263,0.0,

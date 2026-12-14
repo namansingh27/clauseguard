@@ -40,6 +40,78 @@ def score(y_true: np.ndarray, y_pred: np.ndarray, keys: list[str]) -> pd.DataFra
     return pd.DataFrame(rows)
 
 
+ENGINE_ORDER = ["baseline", "legalbert", "llm_zero_shot", "llm_few_shot", "cascade"]
+SET_ORDER = ["full_test", "llm_sample"]
+
+
+def _order(S: pd.DataFrame) -> pd.DataFrame:
+    rank_e = {e: i for i, e in enumerate(ENGINE_ORDER)}
+    rank_s = {s: i for i, s in enumerate(SET_ORDER)}
+    return (S.assign(_e=S.engine.map(lambda e: rank_e.get(e, len(rank_e))),
+                     _s=S.set.map(lambda s: rank_s.get(s, len(rank_s))))
+            .sort_values(["_e", "engine", "_s", "set"]).drop(columns=["_e", "_s"]).reset_index(drop=True))
+
+
+def merge_summary(new: pd.DataFrame, path: Path) -> pd.DataFrame:
+    """Rows from this run replace earlier rows with the same (engine, set); all other rows are kept."""
+    if path.exists():
+        old = pd.read_csv(path)
+        done = set(zip(new.engine, new.set))
+        old = old[[(e, s) not in done for e, s in zip(old.engine, old.set)]]
+        new = pd.concat([old, new], ignore_index=True)
+    return _order(new)
+
+
+def load_per_clause(S: pd.DataFrame) -> dict:
+    """All per_clause_<engine>_<set>.csv files, in summary order, then any others."""
+    found = {}
+    for f in REPORTS_DIR.glob("per_clause_*.csv"):
+        stem = f.stem[len("per_clause_"):]
+        for s in SET_ORDER:
+            if stem.endswith("_" + s):
+                found[(stem[:-len(s) - 1], s)] = pd.read_csv(f)
+    ordered = [k for k in zip(S.engine, S.set) if k in found]
+    return {k: found[k] for k in ordered + sorted(set(found) - set(ordered))}
+
+
+def write_reports(S: pd.DataFrame, keys: list) -> None:
+    """Write comparison.md and recall_by_clause.png from the merged summary and all per_clause_*.csv files."""
+    per_clause = load_per_clause(S)
+    labels = clause_by_key()
+    lines = ["# Evaluation results", "",
+             "Paragraph level metrics on CUAD test contracts (contracts never seen in training).",
+             "Contract level = did the engine find the clause anywhere in the contract.", "",
+             S.round(3).to_markdown(index=False), ""]
+    for (e, s), m in per_clause.items():
+        lines += [f"## {e} ({s})", "", m.assign(clause=m.clause.map(lambda k: labels[k]["label"]))
+                  .round(3).to_markdown(index=False), ""]
+    (REPORTS_DIR / "comparison.md").write_text("\n".join(lines))
+
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        target_set = "llm_sample" if (S.set == "llm_sample").any() else "full_test"
+        items = [(e, m) for (e, s), m in per_clause.items() if s == target_set]
+        fig, ax = plt.subplots(figsize=(10, 5.5))
+        w = 0.8 / max(len(items), 1)
+        x = np.arange(len(keys))
+        for i, (e, m) in enumerate(items):
+            m = m.set_index("clause").reindex(keys)
+            ax.barh(x + i * w, m.recall, height=w, label=e)
+        ax.set_yticks(x + w * (len(items) - 1) / 2, [labels[k]["label"] for k in keys])
+        ax.set_xlabel("Recall (share of lawyer-marked clauses found)")
+        ax.set_xlim(0, 1)
+        ax.invert_yaxis()
+        ax.legend(loc="lower right", bbox_to_anchor=(1.0, 1.0), ncol=max(len(items), 1), frameon=False)
+        ax.set_title(f"Recall by clause type ({target_set.replace('_', ' ')})", loc="left", pad=24)
+        ax.spines[["top", "right"]].set_visible(False)
+        fig.tight_layout()
+        fig.savefig(REPORTS_DIR / "recall_by_clause.png", dpi=150)
+    except Exception as ex:
+        print("chart skipped:", ex)
+
+
 def run_engine(name, df, keys, api_key=None):
     eng = get_engine(name, api_key=api_key)
     t0 = time.time()
@@ -81,7 +153,7 @@ def main():
         sets["llm_sample"] = test[test.contract.isin(sample)]
 
     REPORTS_DIR.mkdir(exist_ok=True)
-    summary, per_clause = [], {}
+    summary = []
     for e in a.engines:
         for set_name, d in sets.items():
             if set_name == "full_test" and (e.startswith("llm") or e == "cascade"):
@@ -106,45 +178,13 @@ def main():
                 "cost_per_contract_usd": info["cost_usd"] / n_c,
                 "routed_to_llm": info["routed_share"]})
             m.insert(0, "engine", e)
-            per_clause[(e, set_name)] = m
             m.to_csv(REPORTS_DIR / f"per_clause_{e}_{set_name}.csv", index=False)
 
-    S = pd.DataFrame(summary)
+    S = merge_summary(pd.DataFrame(summary), REPORTS_DIR / "summary.csv")
     S.to_csv(REPORTS_DIR / "summary.csv", index=False)
     print("\n", S.round(3).to_string(index=False))
 
-    labels = clause_by_key()
-    lines = ["# Evaluation results", "",
-             "Paragraph level metrics on CUAD test contracts (contracts never seen in training).",
-             "Contract level = did the engine find the clause anywhere in the contract.", "",
-             S.round(3).to_markdown(index=False), ""]
-    for (e, s), m in per_clause.items():
-        lines += [f"## {e} ({s})", "", m.assign(clause=m.clause.map(lambda k: labels[k]["label"]))
-                  .round(3).to_markdown(index=False), ""]
-    (REPORTS_DIR / "comparison.md").write_text("\n".join(lines))
-
-    try:
-        import matplotlib
-        matplotlib.use("Agg")
-        import matplotlib.pyplot as plt
-        target_set = "llm_sample" if uses_llm else "full_test"
-        items = [(e, m) for (e, s), m in per_clause.items() if s == target_set]
-        fig, ax = plt.subplots(figsize=(10, 5.5))
-        w = 0.8 / max(len(items), 1)
-        x = np.arange(len(keys))
-        for i, (e, m) in enumerate(items):
-            ax.barh(x + i * w, m.recall, height=w, label=e)
-        ax.set_yticks(x + w * (len(items) - 1) / 2, [labels[k]["label"] for k in keys])
-        ax.set_xlabel("Recall (share of lawyer-marked clauses found)")
-        ax.set_xlim(0, 1)
-        ax.invert_yaxis()
-        ax.legend(loc="lower right", bbox_to_anchor=(1.0, 1.0), ncol=max(len(items), 1), frameon=False)
-        ax.set_title(f"Recall by clause type ({target_set.replace('_', ' ')})", loc="left", pad=24)
-        ax.spines[["top", "right"]].set_visible(False)
-        fig.tight_layout()
-        fig.savefig(REPORTS_DIR / "recall_by_clause.png", dpi=150)
-    except Exception as ex:
-        print("chart skipped:", ex)
+    write_reports(S, keys)
     print("Wrote", REPORTS_DIR)
 
 

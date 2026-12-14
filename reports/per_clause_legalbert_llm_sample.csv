@@ -1,0 +1,14 @@
+engine,clause,support,precision,recall,f1,f2
+legalbert,cap_on_liability,6,1.0,0.8333333333333334,0.9090909090909091,0.8620689655172413
+legalbert,uncapped_liability,1,1.0,1.0,1.0,1.0
+legalbert,termination_for_convenience,4,0.5714285714285714,1.0,0.7272727272727273,0.8695652173913043
+legalbert,renewal_term,5,1.0,1.0,1.0,1.0
+legalbert,notice_to_terminate_renewal,5,1.0,1.0,1.0,1.0
+legalbert,change_of_control,1,0.5,1.0,0.6666666666666666,0.8333333333333334
+legalbert,anti_assignment,8,0.7777777777777778,0.875,0.8235294117647058,0.8536585365853658
+legalbert,non_compete,2,0.3333333333333333,1.0,0.5,0.7142857142857143
+legalbert,exclusivity,3,1.0,0.6666666666666666,0.8,0.7142857142857143
+legalbert,ip_ownership_assignment,5,1.0,1.0,1.0,1.0
+legalbert,governing_law,9,1.0,1.0,1.0,1.0
+legalbert,audit_rights,6,0.8333333333333334,0.8333333333333334,0.8333333333333334,0.8333333333333334
+legalbert,insurance,2,0.6666666666666666,1.0,0.8,0.9090909090909091

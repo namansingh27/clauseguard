@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import time
+from functools import lru_cache
 
 import numpy as np
 
@@ -14,6 +15,16 @@ from ..segment import split_sentences
 from . import Prediction
 
 MODEL_DIR = MODELS_DIR / "legalbert"
+
+
+@lru_cache(maxsize=1)
+def _deps_importable() -> bool:
+    try:
+        import torch  # noqa: F401
+        import transformers  # noqa: F401
+    except Exception:  # ImportError, or a broken install that fails on import
+        return False
+    return True
 
 
 class LegalBertEngine:
@@ -34,7 +45,8 @@ class LegalBertEngine:
 
     @classmethod
     def is_available(cls) -> bool:
-        return (MODEL_DIR / "config.json").exists()
+        """True only if the model files exist AND torch + transformers import."""
+        return (MODEL_DIR / "config.json").exists() and _deps_importable()
 
     def predict_proba(self, texts: list[str], bs: int = 16) -> np.ndarray:
         outs = []

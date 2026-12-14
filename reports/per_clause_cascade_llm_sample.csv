@@ -1,0 +1,14 @@
+engine,clause,support,precision,recall,f1,f2
+cascade,cap_on_liability,6,1.0,1.0,1.0,1.0
+cascade,uncapped_liability,1,1.0,1.0,1.0,1.0
+cascade,termination_for_convenience,4,0.5714285714285714,1.0,0.7272727272727273,0.8695652173913043
+cascade,renewal_term,5,1.0,0.8,0.8888888888888888,0.8333333333333334
+cascade,notice_to_terminate_renewal,5,1.0,0.8,0.8888888888888888,0.8333333333333334
+cascade,change_of_control,1,0.5,1.0,0.6666666666666666,0.8333333333333334
+cascade,anti_assignment,8,0.875,0.875,0.875,0.875
+cascade,non_compete,2,0.6666666666666666,1.0,0.8,0.9090909090909091
+cascade,exclusivity,3,1.0,0.6666666666666666,0.8,0.7142857142857143
+cascade,ip_ownership_assignment,5,1.0,1.0,1.0,1.0
+cascade,governing_law,9,1.0,1.0,1.0,1.0
+cascade,audit_rights,6,0.8333333333333334,0.8333333333333334,0.8333333333333334,0.8333333333333334
+cascade,insurance,2,1.0,1.0,1.0,1.0

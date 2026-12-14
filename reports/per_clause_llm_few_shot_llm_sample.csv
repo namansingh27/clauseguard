@@ -1,0 +1,14 @@
+engine,clause,support,precision,recall,f1,f2
+llm_few_shot,cap_on_liability,6,0.8571428571428571,1.0,0.9230769230769231,0.967741935483871
+llm_few_shot,uncapped_liability,1,1.0,1.0,1.0,1.0
+llm_few_shot,termination_for_convenience,4,0.6666666666666666,1.0,0.8,0.9090909090909091
+llm_few_shot,renewal_term,5,1.0,0.8,0.8888888888888888,0.8333333333333334
+llm_few_shot,notice_to_terminate_renewal,5,1.0,0.8,0.8888888888888888,0.8333333333333334
+llm_few_shot,change_of_control,1,1.0,1.0,1.0,1.0
+llm_few_shot,anti_assignment,8,0.875,0.875,0.875,0.875
+llm_few_shot,non_compete,2,0.6666666666666666,1.0,0.8,0.9090909090909091
+llm_few_shot,exclusivity,3,0.6666666666666666,0.6666666666666666,0.6666666666666666,0.6666666666666666
+llm_few_shot,ip_ownership_assignment,5,0.8333333333333334,1.0,0.9090909090909091,0.9615384615384616
+llm_few_shot,governing_law,9,1.0,1.0,1.0,1.0
+llm_few_shot,audit_rights,6,0.75,1.0,0.8571428571428571,0.9375
+llm_few_shot,insurance,2,1.0,1.0,1.0,1.0

@@ -56,15 +56,28 @@ Contracts are split into paragraphs and labeled multi-label (a paragraph gets a 
 
 Only 8.4% of paragraphs contain one of the 13 clauses, so class imbalance is handled with class weights and tuned thresholds.
 
-## Results so far (baseline, CUAD test set)
+## Results (CUAD test set)
 
-| Engine | Macro precision | Macro recall | Macro F1 | Contract-level recall | Sec / contract | Cost / contract |
-|---|---:|---:|---:|---:|---:|---:|
-| Baseline (TF-IDF + LogReg) | 0.54 | 0.71 | 0.60 | 0.85 | 0.01 | $0 |
-| Legal-BERT | run in Colab | | | | | |
-| Claude zero-shot | run with API key | | | | | |
-| Claude few-shot | run with API key | | | | | |
-| Cascade | run with API key | | | | | |
+Macro-averaged over the 13 clause types. Contract-level recall = the engine found the clause somewhere in a contract that has it.
+
+**Full test set (102 contracts)**
+
+| Engine | Macro precision | Macro recall | Macro F1 | Macro F2 | Contract-level recall | Sec / contract | Cost / contract |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Baseline (TF-IDF + LogReg) | 0.520 | 0.723 | 0.591 | 0.658 | 0.871 | 0.04 | $0 |
+| Legal-BERT (fine-tuned) | 0.608 | 0.783 | 0.665 | 0.724 | 0.902 | 10.48 (CPU) | $0 |
+
+**10-contract sample (all five engines on the same contracts)**
+
+| Engine | Macro precision | Macro recall | Macro F1 | Macro F2 | Contract-level recall | Cost / contract | Sent to Claude |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Baseline | 0.620 | 0.918 | 0.703 | 0.799 | 0.962 | $0 | – |
+| Legal-BERT | 0.822 | 0.939 | 0.851 | 0.892 | 0.987 | $0 | – |
+| Claude zero-shot | 0.770 | 0.806 | 0.765 | 0.782 | 0.897 | $0.059 | 100% |
+| Claude few-shot | 0.870 | 0.934 | **0.893** | **0.915** | **1.000** | $0.094 | 100% |
+| Cascade (Legal-BERT, Claude when unsure) | 0.880 | 0.921 | 0.883 | 0.900 | **1.000** | $0.013 | 6.0% |
+
+Every engine had a grounded share of 1.0 (no finding dropped by the quote check). Claude: `claude-sonnet-5-5`, low effort. Compare engines only within a table: the sample was easier than the full test set, and with 1 to 9 examples per clause type, differences of a few points may not hold on more data.
 
 Per-clause results: `reports/comparison.md`. Chart: `reports/recall_by_clause.png`.
 

@@ -25,13 +25,15 @@ try:  # pragma: no cover
 except Exception:
     pass
 
-ANTHROPIC_MODEL = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-5")
+ANTHROPIC_MODEL = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-5-5")
+# low suits classification and extraction; raise to medium/high if accuracy needs it
+ANTHROPIC_EFFORT = os.getenv("ANTHROPIC_EFFORT", "low")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.1:8b")
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
 
 # Price per million tokens (USD). Update to current pricing before reporting costs.
-PRICE_INPUT_PER_M = float(os.getenv("PRICE_INPUT_PER_M", "3.0"))
-PRICE_OUTPUT_PER_M = float(os.getenv("PRICE_OUTPUT_PER_M", "15.0"))
+PRICE_INPUT_PER_M = float(os.getenv("PRICE_INPUT_PER_M", "2.0"))
+PRICE_OUTPUT_PER_M = float(os.getenv("PRICE_OUTPUT_PER_M", "10.0"))
 
 
 @lru_cache

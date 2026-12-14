@@ -12,7 +12,17 @@ from dataclasses import dataclass
 
 import requests
 
-from .config import ANTHROPIC_MODEL, OLLAMA_MODEL, OLLAMA_URL, PRICE_INPUT_PER_M, PRICE_OUTPUT_PER_M
+from .config import ANTHROPIC_EFFORT, ANTHROPIC_MODEL, OLLAMA_MODEL, OLLAMA_URL, PRICE_INPUT_PER_M, PRICE_OUTPUT_PER_M
+
+
+# Thinking tokens count toward max_tokens on current Claude models, so each call gets
+# this much room on top of the caller's cap for the reply itself.
+THINKING_HEADROOM = 4000
+
+
+class LLMResponseError(ValueError):
+    """The model returned no usable text (refusal or output cut off). A ValueError,
+    so callers that already catch parse errors per batch also catch this."""
 
 
 @dataclass
@@ -37,7 +47,7 @@ class LLMClient:
             key = api_key or os.getenv("ANTHROPIC_API_KEY")
             if not key:
                 raise RuntimeError("ANTHROPIC_API_KEY is not set. Add it to .env or the app sidebar.")
-            self.client = anthropic.Anthropic(api_key=key)
+            self.client = anthropic.Anthropic(api_key=key, max_retries=4)  # SDK retries 429/5xx/connection errors
             self.model = model or ANTHROPIC_MODEL
         elif provider == "ollama":
             self.model = model or OLLAMA_MODEL
@@ -56,18 +66,18 @@ class LLMClient:
     def complete(self, system: str, user: str, max_tokens: int = 2000, temperature: float = 0.0) -> str:
         t0 = time.time()
         if self.provider == "anthropic":
-            for attempt in range(4):
-                try:
-                    r = self.client.messages.create(
-                        model=self.model, max_tokens=max_tokens, temperature=temperature,
-                        system=system, messages=[{"role": "user", "content": user}])
-                    break
-                except Exception as e:  # rate limits / overload: back off and retry
-                    if attempt == 3:
-                        raise
-                    time.sleep(2 ** attempt * 2)
+            # Current Claude models reject non-default temperature, so it is not sent here.
+            r = self.client.messages.create(
+                model=self.model, max_tokens=max_tokens + THINKING_HEADROOM,
+                output_config={"effort": ANTHROPIC_EFFORT},
+                system=system, messages=[{"role": "user", "content": user}])
             self.usage.input_tokens += r.usage.input_tokens
             self.usage.output_tokens += r.usage.output_tokens
+            if r.stop_reason == "refusal":
+                cat = getattr(getattr(r, "stop_details", None), "category", None)
+                raise LLMResponseError(f"Claude declined the request (category: {cat}).")
+            if r.stop_reason == "max_tokens":
+                raise LLMResponseError("Claude's reply was cut off at max_tokens.")
             text = "".join(b.text for b in r.content if getattr(b, "type", "") == "text")
         else:
             r = requests.post(f"{OLLAMA_URL}/api/chat", timeout=600, json={
